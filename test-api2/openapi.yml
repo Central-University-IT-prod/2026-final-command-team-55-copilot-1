@@ -1,0 +1,718 @@
+openapi: 3.1.0
+info:
+  title: Dairy Farm API
+  description: 'API for managing a dairy farm: cows, milk production tracking, employees,
+    feed inventory, and veterinary checkups.'
+  version: 1.0.0
+servers:
+- url: http://test-api2:9001
+  description: Docker internal
+paths:
+  /api/cows:
+    get:
+      tags:
+      - Cows
+      summary: List all cows
+      description: Returns all cows with filtering by breed, status, and pagination.
+      operationId: list_cows_api_cows_get
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Page Size
+      - name: breed
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by breed
+          title: Breed
+        description: Filter by breed
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by status (healthy/sick/dry)
+          title: Status
+        description: Filter by status (healthy/sick/dry)
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Cows
+      summary: Register a new cow
+      operationId: create_cow_api_cows_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CowCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/cows/{cow_id}:
+    get:
+      tags:
+      - Cows
+      summary: Get cow details
+      operationId: get_cow_api_cows__cow_id__get
+      parameters:
+      - name: cow_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Cow Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Cows
+      summary: Remove a cow from the herd
+      operationId: delete_cow_api_cows__cow_id__delete
+      parameters:
+      - name: cow_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Cow Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/milk:
+    get:
+      tags:
+      - Milk Production
+      summary: List milk production records
+      operationId: list_milk_api_milk_get
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Page Size
+      - name: cow_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Filter by cow ID
+          title: Cow Id
+        description: Filter by cow ID
+      - name: session
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by session (morning/evening)
+          title: Session
+        description: Filter by session (morning/evening)
+      - name: date_from
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Start date (YYYY-MM-DD)
+          title: Date From
+        description: Start date (YYYY-MM-DD)
+      - name: date_to
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: End date (YYYY-MM-DD)
+          title: Date To
+        description: End date (YYYY-MM-DD)
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Milk Production
+      summary: Add a milk production record
+      operationId: create_milk_record_api_milk_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MilkRecordCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/milk/stats:
+    get:
+      tags:
+      - Milk Production
+      summary: Get milk production statistics
+      operationId: milk_stats_api_milk_stats_get
+      parameters:
+      - name: days
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: Number of days to aggregate
+          default: 30
+          title: Days
+        description: Number of days to aggregate
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/employees:
+    get:
+      tags:
+      - Employees
+      summary: List all employees
+      operationId: list_employees_api_employees_get
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by role
+          title: Role
+        description: Filter by role
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Employees
+      summary: Hire a new employee
+      operationId: create_employee_api_employees_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/employees/{employee_id}:
+    get:
+      tags:
+      - Employees
+      summary: Get employee details
+      operationId: get_employee_api_employees__employee_id__get
+      parameters:
+      - name: employee_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Employee Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/feed:
+    get:
+      tags:
+      - Feed
+      summary: List feed inventory
+      operationId: list_feed_api_feed_get
+      parameters:
+      - name: feed_type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by feed type
+          title: Feed Type
+        description: Filter by feed type
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Feed
+      summary: Add feed to inventory
+      operationId: create_feed_api_feed_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/feed/summary:
+    get:
+      tags:
+      - Feed
+      summary: Feed inventory summary
+      operationId: feed_summary_api_feed_summary_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/vet-checks:
+    get:
+      tags:
+      - Veterinary
+      summary: List veterinary checkups
+      operationId: list_vet_checks_api_vet_checks_get
+      parameters:
+      - name: cow_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Filter by cow ID
+          title: Cow Id
+        description: Filter by cow ID
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Page Size
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Veterinary
+      summary: Record a vet checkup
+      operationId: create_vet_check_api_vet_checks_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VetCheckCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/dashboard:
+    get:
+      tags:
+      - Dashboard
+      summary: Farm dashboard overview
+      operationId: dashboard_api_dashboard_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+components:
+  schemas:
+    CowCreate:
+      properties:
+        name:
+          type: string
+          title: Name
+          description: Cow's name or tag
+          examples:
+          - Buryonka
+        breed:
+          type: string
+          title: Breed
+          description: Breed of the cow
+          examples:
+          - Holstein
+        birth_date:
+          type: string
+          title: Birth Date
+          description: Birth date (YYYY-MM-DD)
+          examples:
+          - '2021-04-15'
+        weight_kg:
+          type: number
+          title: Weight Kg
+          description: Current weight in kg
+          examples:
+          - 550.0
+        status:
+          type: string
+          title: Status
+          description: Health status
+          default: healthy
+          examples:
+          - healthy
+          - sick
+          - dry
+      type: object
+      required:
+      - name
+      - breed
+      - birth_date
+      - weight_kg
+      title: CowCreate
+    EmployeeCreate:
+      properties:
+        name:
+          type: string
+          title: Name
+          description: Employee full name
+          examples:
+          - Ivan Petrov
+        role:
+          type: string
+          title: Role
+          description: Job role
+          examples:
+          - milker
+          - veterinarian
+          - manager
+          - feeder
+        phone:
+          type: string
+          title: Phone
+          description: Phone number
+          examples:
+          - '+79001234567'
+        hire_date:
+          type: string
+          title: Hire Date
+          description: Hire date (YYYY-MM-DD)
+          examples:
+          - '2023-01-15'
+      type: object
+      required:
+      - name
+      - role
+      - phone
+      - hire_date
+      title: EmployeeCreate
+    FeedCreate:
+      properties:
+        feed_type:
+          type: string
+          title: Feed Type
+          description: Type of feed
+          examples:
+          - hay
+          - grain
+          - silage
+          - compound
+        quantity_kg:
+          type: number
+          title: Quantity Kg
+          description: Quantity in kg
+          examples:
+          - 500.0
+        price_per_kg:
+          type: number
+          title: Price Per Kg
+          description: Price per kg in RUB
+          examples:
+          - 12.5
+        supplier:
+          type: string
+          title: Supplier
+          description: Supplier name
+          examples:
+          - AgroFeed LLC
+        expiry_date:
+          type: string
+          title: Expiry Date
+          description: Expiry date (YYYY-MM-DD)
+          examples:
+          - '2026-09-01'
+      type: object
+      required:
+      - feed_type
+      - quantity_kg
+      - price_per_kg
+      - supplier
+      - expiry_date
+      title: FeedCreate
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    MilkRecordCreate:
+      properties:
+        cow_id:
+          type: integer
+          title: Cow Id
+          description: ID of the cow
+        liters:
+          type: number
+          title: Liters
+          description: Liters of milk produced
+          examples:
+          - 28.5
+        fat_pct:
+          type: number
+          title: Fat Pct
+          description: Fat percentage
+          examples:
+          - 3.8
+        protein_pct:
+          type: number
+          title: Protein Pct
+          description: Protein percentage
+          examples:
+          - 3.2
+        session:
+          type: string
+          title: Session
+          description: Milking session
+          default: morning
+          examples:
+          - morning
+          - evening
+      type: object
+      required:
+      - cow_id
+      - liters
+      - fat_pct
+      - protein_pct
+      title: MilkRecordCreate
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    VetCheckCreate:
+      properties:
+        cow_id:
+          type: integer
+          title: Cow Id
+          description: ID of the cow
+        employee_id:
+          type: integer
+          title: Employee Id
+          description: ID of the veterinarian
+        diagnosis:
+          type: string
+          title: Diagnosis
+          description: Diagnosis or checkup result
+          examples:
+          - Healthy, routine checkup
+        treatment:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Treatment
+          description: Prescribed treatment
+          examples:
+          - Vitamin supplement B12
+        next_checkup:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Checkup
+          description: Next scheduled checkup (YYYY-MM-DD)
+          examples:
+          - '2026-04-15'
+      type: object
+      required:
+      - cow_id
+      - employee_id
+      - diagnosis
+      title: VetCheckCreate

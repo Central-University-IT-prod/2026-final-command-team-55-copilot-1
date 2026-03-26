@@ -1,0 +1,837 @@
+openapi: 3.1.0
+info:
+  title: Marketing Automation API
+  description: API for managing marketing campaigns, audience segments, push notifications,
+    and analytics. Provides endpoints for segment-based audience building, campaign
+    creation with A/B testing, push notification generation, and comprehensive KPI
+    analytics.
+  version: 1.0.0
+servers:
+- url: http://test-api1:9000
+  description: Docker internal
+paths:
+  /api/segments:
+    get:
+      tags:
+      - Segments
+      summary: List all audience segments
+      description: Returns every audience segment with its criteria, estimated size,
+        and status. Use this to discover available segments for audience building.
+      operationId: list_segments_api_segments_get
+      responses:
+        '200':
+          description: Array of segment objects
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - Segments
+      summary: Create a new audience segment
+      description: Creates a new segment with the given name, description, and filter
+        criteria. The segment can then be used to build audiences.
+      operationId: create_segment_api_segments_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/segments/{segment_id}:
+    get:
+      tags:
+      - Segments
+      summary: Get segment details
+      description: Returns full details of a specific segment including its criteria
+        and an up-to-date member count derived from the users table.
+      operationId: get_segment_api_segments__segment_id__get
+      parameters:
+      - name: segment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Segment Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/segments/{segment_id}/audience:
+    get:
+      tags:
+      - Segments
+      summary: Get audience size estimate for a segment
+      description: Returns an estimated audience size for a segment with a breakdown
+        by each criterion showing how many users match.
+      operationId: segment_audience_estimate_api_segments__segment_id__audience_get
+      parameters:
+      - name: segment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Segment Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/segments/search:
+    get:
+      tags:
+      - Segments
+      summary: Search segments by name or description
+      description: Full-text search across segment names and descriptions. Useful
+        for finding segments by keyword.
+      operationId: search_segments_api_segments_search_get
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          description: Search query string
+          title: Q
+        description: Search query string
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/audiences:
+    get:
+      tags:
+      - Audiences
+      summary: List all audiences
+      description: Returns all created audiences with their size, linked segment,
+        and current status.
+      operationId: list_audiences_api_audiences_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - Audiences
+      summary: Create an audience from a segment
+      description: Builds a concrete audience snapshot from a segment's criteria.
+        Optionally applies additional filters. Members are materialized into the audience_members
+        table.
+      operationId: create_audience_api_audiences_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AudienceCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/audiences/{audience_id}:
+    get:
+      tags:
+      - Audiences
+      summary: Get audience details with paginated member list
+      description: Returns audience metadata and a paginated list of audience member
+        user records.
+      operationId: get_audience_api_audiences__audience_id__get
+      parameters:
+      - name: audience_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Audience Id
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          description: Page number
+          default: 1
+          title: Page
+        description: Page number
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          description: Number of members per page
+          default: 20
+          title: Page Size
+        description: Number of members per page
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/audiences/{audience_id}/overlap:
+    get:
+      tags:
+      - Audiences
+      summary: Calculate overlap between two audiences
+      description: Computes the number and percentage of users shared between two
+        audiences. Useful for deduplication and campaign planning.
+      operationId: audience_overlap_api_audiences__audience_id__overlap_get
+      parameters:
+      - name: audience_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Audience Id
+      - name: other_audience_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          description: ID of the second audience to compare
+          title: Other Audience Id
+        description: ID of the second audience to compare
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/campaigns:
+    get:
+      tags:
+      - Campaigns
+      summary: List all campaigns
+      description: Returns all campaigns with their status, linked audience, delivery
+        channel, and message variant count.
+      operationId: list_campaigns_api_campaigns_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - Campaigns
+      summary: Create a new campaign draft
+      description: Creates a campaign in draft status targeting a specific audience.
+        Includes message variants for A/B testing.
+      operationId: create_campaign_api_campaigns_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/campaigns/{campaign_id}:
+    get:
+      tags:
+      - Campaigns
+      summary: Get campaign details with KPIs
+      description: Returns full campaign details including message variants and aggregated
+        performance KPIs (impressions, clicks, conversions, CTR, conversion rate).
+      operationId: get_campaign_api_campaigns__campaign_id__get
+      parameters:
+      - name: campaign_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Campaign Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - Campaigns
+      summary: Update campaign status
+      description: 'Transitions a campaign between statuses: draft, scheduled, active,
+        completed. Validates that the status is one of the allowed values.'
+      operationId: update_campaign_status_api_campaigns__campaign_id__patch
+      parameters:
+      - name: campaign_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Campaign Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignStatusUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/campaigns/{campaign_id}/variants:
+    get:
+      tags:
+      - Campaigns
+      summary: Get message variants with A/B test results
+      description: Returns the message variants for a campaign. For completed campaigns,
+        includes simulated A/B test performance metrics per variant.
+      operationId: campaign_variants_api_campaigns__campaign_id__variants_get
+      parameters:
+      - name: campaign_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Campaign Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/push/generate:
+    post:
+      tags:
+      - Push Notifications
+      summary: Generate push notification variants from a prompt
+      description: Accepts a text prompt/context and returns 2-3 push notification
+        variants suitable for A/B testing. Each variant has a title and body optimized
+        for mobile push delivery.
+      operationId: generate_push_api_push_generate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushGenerateRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/push/templates:
+    get:
+      tags:
+      - Push Notifications
+      summary: List push notification templates
+      description: Returns all available push notification templates with their title/body
+        templates and category. Templates use placeholders like {name}, {discount},
+        {code}.
+      operationId: list_push_templates_api_push_templates_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/analytics/kpi:
+    get:
+      tags:
+      - Analytics
+      summary: Get overall marketing KPIs
+      description: 'Returns high-level marketing KPIs: total users, active users,
+        average check amount, conversion rate, and retention rate. Computed from current
+        user data.'
+      operationId: overall_kpis_api_analytics_kpi_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/analytics/segments/{segment_id}/kpi:
+    get:
+      tags:
+      - Analytics
+      summary: Get segment-specific KPIs
+      description: 'Returns KPIs calculated specifically for users matching a given
+        segment''s criteria: user count, average check, activity rate, and average
+        purchases.'
+      operationId: segment_kpis_api_analytics_segments__segment_id__kpi_get
+      parameters:
+      - name: segment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Segment Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/analytics/audience-forecast:
+    get:
+      tags:
+      - Analytics
+      summary: Forecast audience size for segment combinations
+      description: Calculates the estimated audience size when combining multiple
+        segments using intersection (AND) or union (OR) logic. Useful for planning
+        campaigns across multiple segments.
+      operationId: audience_forecast_api_analytics_audience_forecast_get
+      parameters:
+      - name: segment_ids
+        in: query
+        required: true
+        schema:
+          type: string
+          description: Comma-separated segment IDs
+          examples:
+          - 1,2,3
+          title: Segment Ids
+        description: Comma-separated segment IDs
+      - name: logic
+        in: query
+        required: false
+        schema:
+          type: string
+          description: 'Combination logic: ''union'' (OR) or ''intersection'' (AND)'
+          examples:
+          - union
+          - intersection
+          default: union
+          title: Logic
+        description: 'Combination logic: ''union'' (OR) or ''intersection'' (AND)'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/analytics/campaign/{campaign_id}/performance:
+    get:
+      tags:
+      - Analytics
+      summary: Get campaign performance metrics over time
+      description: Returns daily performance metrics (impressions, clicks, conversions)
+        for a campaign, along with computed CTR and conversion rates per day.
+      operationId: campaign_performance_api_analytics_campaign__campaign_id__performance_get
+      parameters:
+      - name: campaign_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Campaign Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/users:
+    get:
+      tags:
+      - Users
+      summary: List users with filtering and pagination
+      description: Returns a paginated list of users. Supports filtering by segment
+        name, user status, minimum average check, and last active within N days.
+      operationId: list_users_api_users_get
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          description: Page number
+          default: 1
+          title: Page
+        description: Page number
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          description: Items per page
+          default: 20
+          title: Page Size
+        description: Items per page
+      - name: segment
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by segment name
+          title: Segment
+        description: Filter by segment name
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Filter by user status (active/inactive)
+          title: Status
+        description: Filter by user status (active/inactive)
+      - name: min_check
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+          - type: 'null'
+          description: Minimum average check amount
+          title: Min Check
+        description: Minimum average check amount
+      - name: last_active_days
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Only users active within this many days
+          title: Last Active Days
+        description: Only users active within this many days
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/users/stats:
+    get:
+      tags:
+      - Users
+      summary: Get user statistics breakdown
+      description: 'Returns aggregate user statistics: counts by segment, counts by
+        activity status, and distribution by average check tier (low/medium/high/premium).'
+      operationId: user_stats_api_users_stats_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/users/{user_id}:
+    get:
+      tags:
+      - Users
+      summary: Get user profile with purchase history summary
+      description: Returns a user's full profile including their segment, activity
+        status, and a summary of their purchase behavior.
+      operationId: get_user_api_users__user_id__get
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AudienceCreate:
+      properties:
+        segment_id:
+          type: integer
+          title: Segment Id
+          description: ID of the segment to build the audience from
+        name:
+          type: string
+          title: Name
+          description: Name for this audience snapshot
+          examples:
+          - Premium Q2 2026
+        filters:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Filters
+          description: Optional additional filters to narrow the audience
+          examples:
+          - region: eu
+      type: object
+      required:
+      - segment_id
+      - name
+      title: AudienceCreate
+      description: Schema for creating an audience from an existing segment.
+    CampaignCreate:
+      properties:
+        audience_id:
+          type: integer
+          title: Audience Id
+          description: ID of the target audience
+        title:
+          type: string
+          title: Title
+          description: Campaign title
+          examples:
+          - Summer Sale Push
+        channel:
+          type: string
+          title: Channel
+          description: Delivery channel
+          default: push
+          examples:
+          - push
+          - email
+          - sms
+        message_variants:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Message Variants
+          description: List of message variant objects for A/B testing
+          examples:
+          - - body: Get 20% off today.
+              title: Big Sale!
+              variant: A
+              weight: 50
+            - body: 'Limited time: 25% off.'
+              title: Flash Deal!
+              variant: B
+              weight: 50
+        scheduled_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scheduled At
+          description: ISO datetime for scheduled send
+      type: object
+      required:
+      - audience_id
+      - title
+      - message_variants
+      title: CampaignCreate
+      description: Schema for creating a new campaign draft.
+    CampaignStatusUpdate:
+      properties:
+        status:
+          type: string
+          title: Status
+          description: New campaign status
+          examples:
+          - draft
+          - scheduled
+          - active
+          - completed
+      type: object
+      required:
+      - status
+      title: CampaignStatusUpdate
+      description: Schema for updating campaign status.
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    PushGenerateRequest:
+      properties:
+        prompt:
+          type: string
+          title: Prompt
+          description: Description or context for generating push notification text
+          examples:
+          - Spring sale for premium customers, 20% discount
+        category:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Category
+          description: Optional category hint
+          examples:
+          - promotion
+          - retention
+      type: object
+      required:
+      - prompt
+      title: PushGenerateRequest
+      description: Schema for generating push notification variants from a prompt/context.
+    SegmentCreate:
+      properties:
+        name:
+          type: string
+          title: Name
+          description: Human-readable segment name
+          examples:
+          - VIP Customers
+        description:
+          type: string
+          title: Description
+          description: Detailed description of the segment
+          default: ''
+          examples:
+          - Users with lifetime value > $500
+        criteria:
+          additionalProperties: true
+          type: object
+          title: Criteria
+          description: JSON criteria object used to filter users into this segment
+          examples:
+          - avg_check_min: 5000
+            status: active
+      type: object
+      required:
+      - name
+      - criteria
+      title: SegmentCreate
+      description: Schema for creating a new audience segment.
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

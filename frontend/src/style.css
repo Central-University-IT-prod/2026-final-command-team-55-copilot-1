@@ -1,0 +1,726 @@
+:root {
+  --color-bg: #ffffff;
+  --color-bg-secondary: #f8f9fa;
+  --color-bg-tertiary: #f1f3f4;
+  --color-text-primary: #202124;
+  --color-text-secondary: #5f6368;
+  --color-text-tertiary: #80868b;
+  --color-accent: #1a73e8;
+  --color-accent-hover: #1557b0;
+  --color-accent-light: #e8f0fe;
+  --color-border: #e0e0e0;
+  --color-border-light: #eeeeee;
+  --color-success: #34a853;
+  --color-error: #ea4335;
+  --color-warning: #fbbc04;
+  --color-info: #3b82f6;
+  --color-running: #1a73e8;
+
+  --color-user-bg: #f8f9fa;
+  --color-assistant-bg: #ffffff;
+
+  --sidebar-width: 240px;
+  --sidebar-collapsed-width: 56px;
+  --header-height: 52px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 24px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-input: 0 1px 6px rgba(0, 0, 0, 0.06), 0 2px 32px rgba(0, 0, 0, 0.04);
+  --shadow-mobile-nav: 0 -2px 10px rgba(0, 0, 0, 0.1);
+
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 350ms ease;
+
+  /* Mobile CSS Variables */
+  --mobile-header-height: 48px;
+  --mobile-nav-height: 64px;
+  --mobile-sidebar-width: 280px;
+  
+  /* Safe Area Variables for Notch Devices */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+
+  /* Белый/черный для контраста */
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Цвета для текста на акцентном фоне */
+  --color-text-on-accent: #ffffff;
+
+  /* Альфа-версии для бейджей (10% прозрачности) */
+  --color-info-alpha: rgba(59, 130, 246, 0.1);
+  --color-success-alpha: rgba(34, 197, 94, 0.1);
+  --color-warning-alpha: rgba(251, 188, 4, 0.1);
+  --color-error-alpha: rgba(234, 67, 53, 0.1);
+
+  /* Светлые фоны для статусов */
+  --color-success-light: #e6f4ea;
+  --color-error-light: #fce8e6;
+  --color-success-bg: #f0faf3;
+  --color-success-border: #c3e6cb;
+  --color-error-bg: #fde7e7;
+  --color-error-border: #f5c6cb;
+
+  /* Toast переменные */
+  --toast-success-bg: #f0faf3;
+  --toast-success-text: #1e7e34;
+  --toast-success-border: #c3e6cb;
+  --toast-error-bg: #fde7e7;
+  --toast-error-text: #c62828;
+  --toast-error-border: #f5c6cb;
+  --toast-info-bg: #e8f0fe;
+  --toast-info-text: #1558b0;
+  --toast-info-border: #b6d4fe;
+
+  /* Banner переменные */
+  --banner-error-bg: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  --banner-error-border: #f87171;
+  --banner-error-text: #991b1b;
+  --banner-warning-bg: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  --banner-warning-border: #fbbf24;
+  --banner-warning-text: #92400e;
+  --banner-info-bg: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  --banner-info-border: #60a5fa;
+  --banner-info-text: #1e40af;
+
+  /* Цвета для графиков */
+  --chart-color-1: #1a73e8;
+  --chart-color-2: #34a853;
+  --chart-color-3: #fbbc04;
+  --chart-color-4: #ea4335;
+  --chart-color-5: #ab47bc;
+
+  /* Цвета HTTP методов */
+  --method-get: #34a853;
+  --method-post: #1a73e8;
+  --method-put: #f59e0b;
+  --method-delete: #ea4335;
+  --method-patch: #673ab7;
+  --method-head: #607d8b;
+  --method-options: #795548;
+
+  /* Reasoning (Chain of Thought) */
+  --color-reasoning: #fbbc04;
+  --color-reasoning-bg: rgba(251, 188, 4, 0.06);
+  --color-reasoning-border: rgba(251, 188, 4, 0.25);
+  --color-reasoning-text: #b8860b;
+}
+
+[data-theme="dark"] {
+  --color-bg: #1a1a1a;
+  --color-bg-secondary: #242424;
+  --color-bg-tertiary: #2e2e2e;
+  --color-text-primary: #e8eaed;
+  --color-text-secondary: #9aa0a6;
+  --color-text-tertiary: #6b7280;
+  --color-accent: #8ab4f8;
+  --color-accent-hover: #aecbfa;
+  --color-accent-light: rgba(138, 180, 248, 0.12);
+  --color-border: #3c4043;
+  --color-border-light: #2e2e2e;
+  --color-success: #81c995;
+  --color-error: #f28b82;
+  --color-warning: #fdd663;
+  --color-info: #60a5fa;
+  --color-running: #8ab4f8;
+
+  --color-user-bg: #242424;
+  --color-assistant-bg: #1a1a1a;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-input: 0 1px 6px rgba(0, 0, 0, 0.2), 0 2px 32px rgba(0, 0, 0, 0.15);
+
+  /* Адаптированные альфа-версии для темной темы */
+  --color-info-alpha: rgba(96, 165, 250, 0.15);
+  --color-success-alpha: rgba(129, 201, 149, 0.15);
+  --color-warning-alpha: rgba(253, 214, 99, 0.15);
+  --color-error-alpha: rgba(242, 139, 130, 0.15);
+
+  --color-success-light: rgba(129, 201, 149, 0.15);
+  --color-error-light: rgba(242, 139, 130, 0.15);
+
+  /* Toast для темной темы */
+  --toast-success-bg: rgba(129, 201, 149, 0.15);
+  --toast-success-text: #81c995;
+  --toast-success-border: rgba(129, 201, 149, 0.3);
+  --toast-error-bg: rgba(242, 139, 130, 0.15);
+  --toast-error-text: #f28b82;
+  --toast-error-border: rgba(242, 139, 130, 0.3);
+  --toast-info-bg: rgba(138, 180, 248, 0.15);
+  --toast-info-text: #8ab4f8;
+  --toast-info-border: rgba(138, 180, 248, 0.3);
+
+  /* Reasoning для темной темы */
+  --color-reasoning: #fdd663;
+  --color-reasoning-bg: rgba(253, 214, 99, 0.08);
+  --color-reasoning-border: rgba(253, 214, 99, 0.3);
+  --color-reasoning-text: #f9ab00;
+}
+
+/* ── PrimeVue dark theme overrides ── */
+[data-theme="dark"] .p-menu {
+  background: var(--color-bg-secondary) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .p-menu .p-menuitem-content {
+  color: var(--color-text-primary) !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .p-menu .p-menuitem-content:hover {
+  background: var(--color-bg-tertiary) !important;
+}
+
+[data-theme="dark"] .p-menu .p-menuitem-link .p-menuitem-text {
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .p-menu .p-menuitem-link .p-menuitem-icon {
+  color: var(--color-text-secondary) !important;
+}
+
+[data-theme="dark"] .p-menu .p-menu-separator {
+  border-color: var(--color-border) !important;
+}
+
+[data-theme="dark"] .p-card {
+  background: var(--color-bg-secondary) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+[data-theme="dark"] .p-card .p-card-content {
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .p-avatar {
+  background: var(--color-bg-tertiary) !important;
+  color: var(--color-text-secondary) !important;
+}
+
+[data-theme="dark"] .p-button {
+  background: var(--color-bg-tertiary) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .p-button:hover {
+  background: var(--color-border) !important;
+}
+
+[data-theme="dark"] .p-inputtext {
+  background: var(--color-bg) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .p-message {
+  background: var(--color-bg-tertiary) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .p-password-input {
+  background: var(--color-bg) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  height: 100%;
+  display: flex;
+}
+
+/* ============================================
+   VUE FLOW EDGE STYLES - Ensure visibility
+   ============================================ */
+.vue-flow__edge path {
+  stroke-width: 2;
+  stroke-opacity: 1;
+}
+
+.vue-flow__edge-text {
+  font-weight: 500;
+}
+
+.vue-flow__edge-label {
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+input,
+textarea {
+  font-family: var(--font-family);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--transition-normal);
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition: transform var(--transition-normal), opacity var(--transition-normal);
+}
+
+.slide-enter-from {
+  transform: translateY(8px);
+  opacity: 0;
+}
+
+.slide-leave-to {
+  transform: translateY(-8px);
+  opacity: 0;
+}
+
+/* Result fade-in animation */
+@keyframes resultFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-fade-in {
+  animation: resultFadeIn 0.3s ease-out both;
+}
+
+/* Loading skeleton animation */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-secondary) 25%,
+    var(--color-bg-tertiary) 50%,
+    var(--color-bg-secondary) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* Pulse animation for running indicators */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* Steps expand/collapse transition */
+.steps-expand-enter-active {
+  transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+  overflow: hidden;
+}
+
+.steps-expand-leave-active {
+  transition: max-height 0.2s ease-in, opacity 0.2s ease-in;
+  overflow: hidden;
+}
+
+.steps-expand-enter-from {
+  max-height: 0;
+  opacity: 0;
+}
+
+.steps-expand-enter-to {
+  max-height: 600px;
+  opacity: 1;
+}
+
+.steps-expand-leave-from {
+  max-height: 600px;
+  opacity: 1;
+}
+
+.steps-expand-leave-to {
+  max-height: 0;
+  opacity: 0;
+}
+
+/* ============================================
+   UTILITY CLASSES FOR RESPONSIVENESS
+   ============================================ */
+
+/* Hide on mobile screens (<= 768px) */
+.hide-on-mobile {
+  display: inherit;
+}
+
+/* Hide on desktop screens (> 768px) */
+.hide-on-desktop {
+  display: none;
+}
+
+/* Full width on mobile */
+.full-width-mobile {
+  width: auto;
+}
+
+/* Mobile overlay base styles */
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-normal), visibility var(--transition-normal);
+}
+
+.mobile-overlay.active {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Bottom navigation for mobile */
+.bottom-nav {
+  display: none;
+}
+
+/* Touch-friendly base styles */
+.touch-friendly {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ============================================
+   MEDIA QUERIES - BREAKPOINTS
+   ============================================ */
+
+/* Tablet and smaller (<= 1024px) */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 200px;
+  }
+  
+  .container {
+    max-width: 100%;
+    padding: 0 16px;
+  }
+}
+
+/* Mobile Landscape (<= 768px) */
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 0px;
+    --header-height: var(--mobile-header-height);
+  }
+  
+  html {
+    font-size: 15px;
+  }
+  
+  body {
+    font-size: 15px;
+    /* Prevent text size adjustment on orientation change */
+    -webkit-text-size-adjust: 100%;
+  }
+  
+  /* Utility classes */
+  .hide-on-mobile {
+    display: none !important;
+  }
+  
+  .hide-on-desktop {
+    display: inherit;
+  }
+  
+  .full-width-mobile {
+    width: 100% !important;
+  }
+  
+  /* App layout adjustments */
+  .app-main {
+    margin-left: 0 !important;
+  }
+  
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform var(--transition-normal);
+  }
+  
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    width: var(--mobile-sidebar-width);
+  }
+  
+  /* Bottom nav visible on mobile */
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--mobile-nav-height) + var(--safe-area-bottom));
+    padding-bottom: var(--safe-area-bottom);
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border-light);
+    box-shadow: var(--shadow-mobile-nav);
+    z-index: 999;
+  }
+  
+  /* Content padding for bottom nav */
+  .app-content {
+    padding-bottom: calc(var(--mobile-nav-height) + var(--safe-area-bottom));
+  }
+  
+  /* Mobile overlay always available on mobile */
+  .mobile-overlay {
+    display: block;
+  }
+  
+  /* Container adjustments */
+  .container {
+    padding: 0 12px;
+  }
+}
+
+/* Mobile Portrait (<= 640px) */
+@media (max-width: 640px) {
+  :root {
+    --radius-pill: 20px;
+  }
+  
+  html {
+    font-size: 16px; /* Prevent zoom on iOS input focus */
+  }
+  
+  body {
+    font-size: 16px;
+  }
+  
+  /* Compact spacing for chat */
+  .chat-message {
+    padding: 8px 12px !important;
+  }
+  
+  .message-container {
+    padding: 12px 0 !important;
+  }
+  
+  .message-avatar {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  
+  /* Smaller header */
+  .app-header {
+    height: var(--mobile-header-height);
+    padding: 0 12px;
+  }
+  
+  /* Full-width buttons on mobile */
+  .btn-mobile-full {
+    width: 100%;
+  }
+}
+
+/* Small Mobile (<= 480px) */
+@media (max-width: 480px) {
+  :root {
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+    --mobile-sidebar-width: 260px;
+  }
+  
+  .container {
+    padding: 0 8px;
+  }
+  
+  /* Compact cards */
+  .card {
+    border-radius: var(--radius-md);
+  }
+  
+  /* Smaller gaps */
+  .gap-mobile-sm {
+    gap: 8px !important;
+  }
+  
+  /* Stack elements on very small screens */
+  .stack-mobile {
+    flex-direction: column !important;
+  }
+}
+
+/* ============================================
+   TOUCH DEVICE OPTIMIZATIONS
+   ============================================ */
+
+/* Touch device specific styles */
+@media (hover: none) and (pointer: coarse) {
+  /* Increase touch targets */
+  button,
+  .btn,
+  .nav-item,
+  .source-chip,
+  .suggestion-chip,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Better spacing for touch */
+  .touch-spacing > * + * {
+    margin-top: 8px;
+  }
+  
+  /* Remove hover effects on touch devices */
+  button:hover,
+  .btn:hover,
+  .nav-item:hover,
+  .source-chip:hover,
+  .suggestion-chip:hover {
+    background: inherit;
+    transform: none;
+  }
+  
+  /* Add active state feedback */
+  button:active,
+  .btn:active,
+  .nav-item:active {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+  
+  /* Disable text selection on interactive elements */
+  .no-select {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  
+  /* Smooth scrolling */
+  .scroll-touch {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* iOS specific fixes */
+@supports (-webkit-touch-callout: none) {
+  /* iOS only */
+  input,
+  textarea {
+    font-size: 16px; /* Prevent zoom on focus */
+  }
+  
+  /* Fix for iOS 100vh issue */
+  .app-layout {
+    height: -webkit-fill-available;
+  }
+}
+
+/* Desktop specific - hide mobile overlay */
+@media (min-width: 769px) {
+  .mobile-overlay {
+    display: none !important;
+  }
+  
+  .hide-on-desktop {
+    display: none !important;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

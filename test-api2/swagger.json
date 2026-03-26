@@ -1,0 +1,232 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dairy Farm API",
+    "description": "API for managing a dairy farm: cows, milk production tracking, employees, feed inventory, and veterinary checkups.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {"url": "http://test-api2:9001", "description": "Docker internal"}
+  ],
+  "paths": {
+    "/api/cows": {
+      "get": {
+        "tags": ["Cows"],
+        "summary": "List all cows",
+        "description": "Returns all cows with filtering by breed, status, and pagination.",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "default": 1, "minimum": 1}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "default": 20, "minimum": 1, "maximum": 100}},
+          {"name": "breed", "in": "query", "schema": {"type": "string"}, "description": "Filter by breed"},
+          {"name": "status", "in": "query", "schema": {"type": "string", "enum": ["healthy", "sick", "dry"]}, "description": "Filter by status"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of cows",
+            "content": {"application/json": {"schema": {"type": "object", "properties": {"cows": {"type": "array", "items": {"$ref": "#/components/schemas/Cow"}}, "pagination": {"$ref": "#/components/schemas/Pagination"}}}}}
+          }
+        }
+      },
+      "post": {
+        "tags": ["Cows"],
+        "summary": "Register a new cow",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CowCreate"}}}},
+        "responses": {"201": {"description": "Cow created"}}
+      }
+    },
+    "/api/cows/{cow_id}": {
+      "get": {
+        "tags": ["Cows"],
+        "summary": "Get cow details",
+        "description": "Returns full cow profile with recent milk production and last vet checkup.",
+        "parameters": [{"name": "cow_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Cow details"}, "404": {"description": "Cow not found"}}
+      },
+      "delete": {
+        "tags": ["Cows"],
+        "summary": "Remove a cow from the herd",
+        "parameters": [{"name": "cow_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Cow deleted"}, "404": {"description": "Cow not found"}}
+      }
+    },
+    "/api/milk": {
+      "get": {
+        "tags": ["Milk Production"],
+        "summary": "List milk production records",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "default": 1}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "default": 20}},
+          {"name": "cow_id", "in": "query", "schema": {"type": "integer"}, "description": "Filter by cow ID"},
+          {"name": "session", "in": "query", "schema": {"type": "string", "enum": ["morning", "evening"]}},
+          {"name": "date_from", "in": "query", "schema": {"type": "string", "format": "date"}},
+          {"name": "date_to", "in": "query", "schema": {"type": "string", "format": "date"}}
+        ],
+        "responses": {"200": {"description": "Paginated milk records"}}
+      },
+      "post": {
+        "tags": ["Milk Production"],
+        "summary": "Add a milk production record",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MilkRecordCreate"}}}},
+        "responses": {"201": {"description": "Record created"}, "404": {"description": "Cow not found"}}
+      }
+    },
+    "/api/milk/stats": {
+      "get": {
+        "tags": ["Milk Production"],
+        "summary": "Get milk production statistics",
+        "description": "Aggregated milk stats over a period: total liters, averages, fat/protein, top cows.",
+        "parameters": [{"name": "days", "in": "query", "schema": {"type": "integer", "default": 30}, "description": "Number of days to aggregate"}],
+        "responses": {"200": {"description": "Milk statistics"}}
+      }
+    },
+    "/api/employees": {
+      "get": {
+        "tags": ["Employees"],
+        "summary": "List all employees",
+        "parameters": [{"name": "role", "in": "query", "schema": {"type": "string", "enum": ["milker", "veterinarian", "manager", "feeder"]}}],
+        "responses": {"200": {"description": "List of employees"}}
+      },
+      "post": {
+        "tags": ["Employees"],
+        "summary": "Hire a new employee",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EmployeeCreate"}}}},
+        "responses": {"201": {"description": "Employee created"}}
+      }
+    },
+    "/api/employees/{employee_id}": {
+      "get": {
+        "tags": ["Employees"],
+        "summary": "Get employee details",
+        "parameters": [{"name": "employee_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Employee details"}, "404": {"description": "Employee not found"}}
+      }
+    },
+    "/api/feed": {
+      "get": {
+        "tags": ["Feed"],
+        "summary": "List feed inventory",
+        "parameters": [{"name": "feed_type", "in": "query", "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Feed inventory list"}}
+      },
+      "post": {
+        "tags": ["Feed"],
+        "summary": "Add feed to inventory",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FeedCreate"}}}},
+        "responses": {"201": {"description": "Feed added"}}
+      }
+    },
+    "/api/feed/summary": {
+      "get": {
+        "tags": ["Feed"],
+        "summary": "Feed inventory summary",
+        "description": "Aggregated feed inventory by type with total values.",
+        "responses": {"200": {"description": "Feed summary"}}
+      }
+    },
+    "/api/vet-checks": {
+      "get": {
+        "tags": ["Veterinary"],
+        "summary": "List veterinary checkups",
+        "parameters": [
+          {"name": "cow_id", "in": "query", "schema": {"type": "integer"}},
+          {"name": "page", "in": "query", "schema": {"type": "integer", "default": 1}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "default": 20}}
+        ],
+        "responses": {"200": {"description": "Paginated vet checkups"}}
+      },
+      "post": {
+        "tags": ["Veterinary"],
+        "summary": "Record a vet checkup",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VetCheckCreate"}}}},
+        "responses": {"201": {"description": "Checkup recorded"}, "404": {"description": "Cow or employee not found"}}
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Farm dashboard overview",
+        "description": "Returns herd health summary, milk production today/this week, employee count, feed inventory value.",
+        "responses": {"200": {"description": "Dashboard data"}}
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Cow": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "name": {"type": "string"},
+          "breed": {"type": "string"},
+          "birth_date": {"type": "string", "format": "date"},
+          "weight_kg": {"type": "number"},
+          "status": {"type": "string", "enum": ["healthy", "sick", "dry"]},
+          "created_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "CowCreate": {
+        "type": "object",
+        "required": ["name", "breed", "birth_date", "weight_kg"],
+        "properties": {
+          "name": {"type": "string", "example": "Buryonka"},
+          "breed": {"type": "string", "example": "Holstein"},
+          "birth_date": {"type": "string", "format": "date", "example": "2021-04-15"},
+          "weight_kg": {"type": "number", "example": 550.0},
+          "status": {"type": "string", "default": "healthy", "enum": ["healthy", "sick", "dry"]}
+        }
+      },
+      "MilkRecordCreate": {
+        "type": "object",
+        "required": ["cow_id", "liters", "fat_pct", "protein_pct"],
+        "properties": {
+          "cow_id": {"type": "integer"},
+          "liters": {"type": "number", "example": 28.5},
+          "fat_pct": {"type": "number", "example": 3.8},
+          "protein_pct": {"type": "number", "example": 3.2},
+          "session": {"type": "string", "default": "morning", "enum": ["morning", "evening"]}
+        }
+      },
+      "EmployeeCreate": {
+        "type": "object",
+        "required": ["name", "role", "phone", "hire_date"],
+        "properties": {
+          "name": {"type": "string", "example": "Ivan Petrov"},
+          "role": {"type": "string", "enum": ["milker", "veterinarian", "manager", "feeder"]},
+          "phone": {"type": "string", "example": "+79001234567"},
+          "hire_date": {"type": "string", "format": "date"}
+        }
+      },
+      "FeedCreate": {
+        "type": "object",
+        "required": ["feed_type", "quantity_kg", "price_per_kg", "supplier", "expiry_date"],
+        "properties": {
+          "feed_type": {"type": "string", "example": "hay"},
+          "quantity_kg": {"type": "number", "example": 500.0},
+          "price_per_kg": {"type": "number", "example": 12.50},
+          "supplier": {"type": "string", "example": "AgroFeed LLC"},
+          "expiry_date": {"type": "string", "format": "date"}
+        }
+      },
+      "VetCheckCreate": {
+        "type": "object",
+        "required": ["cow_id", "employee_id", "diagnosis"],
+        "properties": {
+          "cow_id": {"type": "integer"},
+          "employee_id": {"type": "integer"},
+          "diagnosis": {"type": "string", "example": "Healthy, routine checkup"},
+          "treatment": {"type": "string", "example": "Vitamin supplement B12"},
+          "next_checkup": {"type": "string", "format": "date"}
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer"},
+          "page_size": {"type": "integer"},
+          "total": {"type": "integer"},
+          "pages": {"type": "integer"}
+        }
+      }
+    }
+  }
+}

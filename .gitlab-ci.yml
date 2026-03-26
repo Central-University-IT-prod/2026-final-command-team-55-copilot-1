@@ -1,0 +1,81 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  DOCKER_BUILDKIT: "1"
+
+# --- TEST STAGE ---
+test:backend:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - cd backend
+    - pip install -q pydantic pydantic-settings sqlalchemy asyncpg pgvector httpx pyyaml python-multipart python-dotenv
+    - python -m py_compile app/main.py
+    - python -m py_compile app/api/query.py
+    - python -m py_compile app/api/swagger.py
+    - python -m py_compile app/api/endpoints.py
+    - python -m py_compile app/services/mlops_client.py
+    - echo "Backend compilation OK"
+  only:
+    - main
+    - merge_requests
+
+test:frontend:
+  stage: test
+  image: node:20-alpine
+  script:
+    - cd frontend
+    - npm ci --prefer-offline
+    - npx vue-tsc --noEmit
+    - npm run build
+    - echo "Frontend build OK"
+  only:
+    - main
+    - merge_requests
+
+# --- DEPLOY STAGE ---
+deploy:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client rsync bash coreutils
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - eval $(ssh-agent -s)
+    - ssh-add ~/.ssh/id_rsa
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+  script:
+    - |
+      rsync -avz --no-times \
+        --exclude='.git' \
+        --exclude='.gitlab-ci.yml' \
+        --exclude='node_modules' \
+        --exclude='__pycache__' \
+        --exclude='.pytest_cache' \
+        --exclude='frontend/dist' \
+        --exclude='mlops/.cache' \
+        ./ "$SSH_USER@$SSH_HOST:/opt/copilot"
+
+      echo "$ENV_FILE" | ssh "$SSH_USER@$SSH_HOST" "cat > /opt/copilot/.env"
+
+      ssh "$SSH_USER@$SSH_HOST" << 'EOF'
+        cd /opt/copilot
+        sudo -E docker compose pull postgres 2>/dev/null || true
+        sudo -E docker compose up -d --build --remove-orphans
+        echo "Waiting for services..."
+        sleep 15
+        curl -sf http://localhost:8000/health && echo " Backend OK" || echo " Backend FAIL"
+        curl -sf http://localhost:8001/health && echo " MLOps OK" || echo " MLOps FAIL"
+        curl -sf http://localhost:9000/api/segments && echo " Test API OK" || echo " Test API FAIL"
+        echo "Deploy complete"
+      EOF
+  only:
+    - main
+  when: on_success
+  needs:
+    - test:backend
+    - test:frontend

@@ -1,0 +1,252 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Marketing Automation API",
+    "description": "API for managing marketing campaigns, audience segments, push notifications, and analytics. Provides endpoints for segment-based audience building, campaign creation with A/B testing, push notification generation, and comprehensive KPI analytics.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {"url": "http://test-api1:9000", "description": "Docker internal"}
+  ],
+  "paths": {
+    "/api/segments": {
+      "get": {
+        "tags": ["Segments"],
+        "summary": "List all audience segments",
+        "description": "Returns every audience segment with its criteria, estimated size, and status.",
+        "responses": {"200": {"description": "Array of segment objects"}}
+      },
+      "post": {
+        "tags": ["Segments"],
+        "summary": "Create a new audience segment",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SegmentCreate"}}}},
+        "responses": {"201": {"description": "Segment created"}}
+      }
+    },
+    "/api/segments/{segment_id}": {
+      "get": {
+        "tags": ["Segments"],
+        "summary": "Get segment details",
+        "description": "Returns full details of a specific segment including its criteria and member count.",
+        "parameters": [{"name": "segment_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Segment details"}, "404": {"description": "Segment not found"}}
+      }
+    },
+    "/api/segments/{segment_id}/audience": {
+      "get": {
+        "tags": ["Segments"],
+        "summary": "Get audience size estimate for a segment",
+        "parameters": [{"name": "segment_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Audience estimate with criteria breakdown"}, "404": {"description": "Segment not found"}}
+      }
+    },
+    "/api/segments/search": {
+      "get": {
+        "tags": ["Segments"],
+        "summary": "Search segments by name or description",
+        "parameters": [{"name": "q", "in": "query", "required": true, "schema": {"type": "string"}, "description": "Search query"}],
+        "responses": {"200": {"description": "Matching segments"}}
+      }
+    },
+    "/api/audiences": {
+      "get": {
+        "tags": ["Audiences"],
+        "summary": "List all audiences",
+        "responses": {"200": {"description": "Array of audiences"}}
+      },
+      "post": {
+        "tags": ["Audiences"],
+        "summary": "Create an audience from a segment",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AudienceCreate"}}}},
+        "responses": {"201": {"description": "Audience created"}, "404": {"description": "Segment not found"}}
+      }
+    },
+    "/api/audiences/{audience_id}": {
+      "get": {
+        "tags": ["Audiences"],
+        "summary": "Get audience details with paginated member list",
+        "parameters": [
+          {"name": "audience_id", "in": "path", "required": true, "schema": {"type": "integer"}},
+          {"name": "page", "in": "query", "schema": {"type": "integer", "default": 1}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "default": 20}}
+        ],
+        "responses": {"200": {"description": "Audience with members"}, "404": {"description": "Audience not found"}}
+      }
+    },
+    "/api/audiences/{audience_id}/overlap": {
+      "get": {
+        "tags": ["Audiences"],
+        "summary": "Calculate overlap between two audiences",
+        "parameters": [
+          {"name": "audience_id", "in": "path", "required": true, "schema": {"type": "integer"}},
+          {"name": "other_audience_id", "in": "query", "required": true, "schema": {"type": "integer"}}
+        ],
+        "responses": {"200": {"description": "Overlap statistics"}, "404": {"description": "Audience not found"}}
+      }
+    },
+    "/api/campaigns": {
+      "get": {
+        "tags": ["Campaigns"],
+        "summary": "List all campaigns",
+        "responses": {"200": {"description": "Array of campaigns"}}
+      },
+      "post": {
+        "tags": ["Campaigns"],
+        "summary": "Create a new campaign draft",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CampaignCreate"}}}},
+        "responses": {"201": {"description": "Campaign created"}, "404": {"description": "Audience not found"}}
+      }
+    },
+    "/api/campaigns/{campaign_id}": {
+      "get": {
+        "tags": ["Campaigns"],
+        "summary": "Get campaign details with KPIs",
+        "parameters": [{"name": "campaign_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Campaign with KPIs"}, "404": {"description": "Campaign not found"}}
+      },
+      "patch": {
+        "tags": ["Campaigns"],
+        "summary": "Update campaign status",
+        "parameters": [{"name": "campaign_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CampaignStatusUpdate"}}}},
+        "responses": {"200": {"description": "Status updated"}, "404": {"description": "Campaign not found"}}
+      }
+    },
+    "/api/campaigns/{campaign_id}/variants": {
+      "get": {
+        "tags": ["Campaigns"],
+        "summary": "Get message variants with A/B test results",
+        "parameters": [{"name": "campaign_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Variants with metrics"}, "404": {"description": "Campaign not found"}}
+      }
+    },
+    "/api/push/generate": {
+      "post": {
+        "tags": ["Push Notifications"],
+        "summary": "Generate push notification variants from a prompt",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PushGenerateRequest"}}}},
+        "responses": {"200": {"description": "Generated variants"}}
+      }
+    },
+    "/api/push/templates": {
+      "get": {
+        "tags": ["Push Notifications"],
+        "summary": "List push notification templates",
+        "responses": {"200": {"description": "Array of templates"}}
+      }
+    },
+    "/api/analytics/kpi": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get overall marketing KPIs",
+        "description": "Total users, active users, avg check, conversion and retention rates.",
+        "responses": {"200": {"description": "KPI data"}}
+      }
+    },
+    "/api/analytics/segments/{segment_id}/kpi": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get segment-specific KPIs",
+        "parameters": [{"name": "segment_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Segment KPIs"}, "404": {"description": "Segment not found"}}
+      }
+    },
+    "/api/analytics/audience-forecast": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Forecast audience size for segment combinations",
+        "parameters": [
+          {"name": "segment_ids", "in": "query", "required": true, "schema": {"type": "string"}, "description": "Comma-separated segment IDs"},
+          {"name": "logic", "in": "query", "schema": {"type": "string", "default": "union", "enum": ["union", "intersection"]}}
+        ],
+        "responses": {"200": {"description": "Forecast result"}}
+      }
+    },
+    "/api/analytics/campaign/{campaign_id}/performance": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get campaign performance metrics over time",
+        "parameters": [{"name": "campaign_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "Daily performance metrics"}, "404": {"description": "Campaign not found"}}
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "List users with filtering and pagination",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "default": 1}},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "default": 20}},
+          {"name": "segment", "in": "query", "schema": {"type": "string"}},
+          {"name": "status", "in": "query", "schema": {"type": "string"}},
+          {"name": "min_check", "in": "query", "schema": {"type": "number"}},
+          {"name": "last_active_days", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {"200": {"description": "Paginated users"}}
+      }
+    },
+    "/api/users/stats": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get user statistics breakdown",
+        "responses": {"200": {"description": "User stats by segment, status, tier"}}
+      }
+    },
+    "/api/users/{user_id}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get user profile with purchase history summary",
+        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"200": {"description": "User profile"}, "404": {"description": "User not found"}}
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SegmentCreate": {
+        "type": "object",
+        "required": ["name", "criteria"],
+        "properties": {
+          "name": {"type": "string", "example": "VIP Customers"},
+          "description": {"type": "string", "default": ""},
+          "criteria": {"type": "object", "example": {"avg_check_min": 5000, "status": "active"}}
+        }
+      },
+      "AudienceCreate": {
+        "type": "object",
+        "required": ["segment_id", "name"],
+        "properties": {
+          "segment_id": {"type": "integer"},
+          "name": {"type": "string", "example": "Premium Q2 2026"},
+          "filters": {"type": "object"}
+        }
+      },
+      "CampaignCreate": {
+        "type": "object",
+        "required": ["audience_id", "title", "message_variants"],
+        "properties": {
+          "audience_id": {"type": "integer"},
+          "title": {"type": "string", "example": "Summer Sale Push"},
+          "channel": {"type": "string", "default": "push", "enum": ["push", "email", "sms"]},
+          "message_variants": {"type": "array", "items": {"type": "object"}},
+          "scheduled_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "CampaignStatusUpdate": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {"type": "string", "enum": ["draft", "scheduled", "active", "completed"]}
+        }
+      },
+      "PushGenerateRequest": {
+        "type": "object",
+        "required": ["prompt"],
+        "properties": {
+          "prompt": {"type": "string", "example": "Spring sale for premium customers, 20% discount"},
+          "category": {"type": "string", "example": "promotion"}
+        }
+      }
+    }
+  }
+}
